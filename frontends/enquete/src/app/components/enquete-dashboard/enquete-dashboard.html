@@ -1,0 +1,100 @@
+<div class="enquete-container">
+  <h1>Sistema de Enquetes</h1>
+  
+  <div class="action-bar">
+    <button (click)="carregarEnquetesAtivas()" [disabled]="loading" class="refresh-btn">
+      {{ loading ? 'Carregando...' : 'Atualizar Enquetes' }}
+    </button>
+    <button (click)="toggleForm()" class="create-btn">
+      {{ showForm ? 'Cancelar' : 'Nova Enquete' }}
+    </button>
+  </div>
+
+  <div *ngIf="error" class="error-message">
+    {{ error }}
+  </div>
+
+  <!-- Formulário de criação -->
+  <div *ngIf="showForm" class="create-form">
+    <h2>Criar Nova Enquete</h2>
+    <div class="form-group">
+      <label for="pergunta">Pergunta:</label>
+      <input 
+        type="text" 
+        id="pergunta" 
+        [(ngModel)]="novaPergunta" 
+        placeholder="Digite a pergunta da enquete"
+      >
+    </div>
+    <div class="form-group">
+      <label for="opcoes">Opções (separadas por vírgula):</label>
+      <input 
+        type="text" 
+        id="opcoes" 
+        [(ngModel)]="novasOpcoes" 
+        placeholder="Ex: Sim, Não, Talvez"
+      >
+    </div>
+    <div class="button-group">
+      <button (click)="criarEnquete()" [disabled]="loading" class="submit-btn">
+        {{ loading ? 'Criando...' : 'Criar Enquete' }}
+      </button>
+      <button (click)="toggleForm()" class="cancel-btn">Cancelar</button>
+    </div>
+  </div>
+
+  <div class="content-layout">
+    <!-- Lista de enquetes -->
+    <div class="enquetes-list">
+      <h2>Enquetes Ativas ({{ enquetes.length }})</h2>
+      
+      <div *ngIf="enquetes.length === 0 && !loading" class="no-enquetes">
+        Nenhuma enquete ativa encontrada.
+      </div>
+      
+      <div *ngFor="let enquete of enquetes" 
+           class="enquete-card" 
+           [class.active]="enqueteSelecionada && enqueteSelecionada.id === enquete.id"
+           (click)="selecionarEnquete(enquete)">
+        <div class="enquete-card-header">
+          <h3>{{ enquete.pergunta }}</h3>
+          <span class="enquete-badge">{{ enquete.opcoes.length }} opções</span>
+        </div>
+        <div class="enquete-card-footer">
+          <span>Criada em: {{ enquete.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+          <button (click)="desativarEnquete(enquete.id); $event.stopPropagation()" 
+                  [disabled]="loading" 
+                  class="desactivate-btn">
+            Desativar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detalhes da enquete selecionada -->
+    <div *ngIf="enqueteSelecionada" class="enquete-details">
+      <h2>{{ enqueteSelecionada.pergunta }}</h2>
+      <div class="total-votos">Total de votos: {{ getTotalVotos() }}</div>
+      
+      <div class="opcoes-list">
+        <div *ngFor="let opcao of enqueteSelecionada.opcoes" class="opcao-item">
+          <div class="opcao-header">
+            <span class="opcao-descricao">{{ opcao.descricao }}</span>
+            <span class="opcao-votos">{{ opcao.votos }} votos ({{ calcularPorcentagem(opcao.votos) | number:'1.1-1' }}%)</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" [style.width.%]="calcularPorcentagem(opcao.votos)"></div>
+          </div>
+          <button (click)="votar(opcao.id)" [disabled]="loading" class="vote-btn">
+            Votar
+          </button>
+        </div>
+      </div>
+      
+      <div class="enquete-meta">
+        <span>Status: <strong>{{ enqueteSelecionada.ativa ? 'Ativa' : 'Inativa' }}</strong></span>
+        <span>Atualizada em: {{ enqueteSelecionada.updatedAt | date:'dd/MM/yyyy HH:mm' }}</span>
+      </div>
+    </div>
+  </div>
+</div>

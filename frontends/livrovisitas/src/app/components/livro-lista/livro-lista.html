@@ -1,0 +1,78 @@
+<div class="livro-container">
+  <h1>Livro de Visitas</h1>
+  
+  <div class="action-bar">
+    <button (click)="irParaCriar()" class="btn-criar">
+      + Novo Comentário
+    </button>
+  </div>
+
+  <div class="search-form">
+    <div class="form-group">
+      <label for="pagina">Página:</label>
+      <input 
+        type="text" 
+        id="pagina" 
+        [(ngModel)]="pagina" 
+        placeholder="Nome da página"
+      >
+      <small>Valor: {{ pagina }}</small>
+    </div>
+    <div class="form-group">
+      <label for="post">Post:</label>
+      <input 
+        type="text" 
+        id="post" 
+        [(ngModel)]="post" 
+        placeholder="ID do post"
+      >
+      <small>Valor: {{ post }}</small>
+    </div>
+    <button (click)="carregarComentarios()" [disabled]="loading" class="btn-buscar">
+      {{ loading ? 'Carregando...' : 'Buscar Comentários' }}
+    </button>
+    <small>Loading: {{ loading }}</small>
+    <small>Error: {{ error }}</small>
+  </div>
+
+  <div *ngIf="error" class="error-message">
+    {{ error }}
+  </div>
+
+  <div *ngIf="loading" class="loading">
+    Carregando comentários...
+  </div>
+
+  <div class="debug-info">
+    <small>Total de comentários: {{ comentarios.length }}</small>
+    <small *ngIf="comentarios.length > 0">Primeiro comentário: {{ comentarios[0].nome }}</small>
+  </div>
+
+  <div *ngIf="comentarios.length > 0" class="comentarios-section">
+    <div class="section-header">
+      <h2>Comentários ({{ comentarios.length }})</h2>
+      <button (click)="criarComentarioRapido()" class="btn-criar-rapido">
+        + Adicionar Comentário
+      </button>
+    </div>
+    
+    <div *ngFor="let comentario of comentarios" class="comentario-card">
+      <div class="comentario-header">
+        <h3>{{ comentario.nome }}</h3>
+        <span class="comentario-date">{{ comentario.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+      </div>
+      <p class="comentario-mensagem">{{ comentario.mensagem }}</p>
+      <div class="comentario-footer">
+        <span class="comentario-email">{{ comentario.email }}</span>
+        <span class="comentario-info">Página: {{ comentario.pagina }} | Post: {{ comentario.post }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && comentarios.length === 0 && pagina && post" class="no-comments">
+    <p>Nenhum comentário encontrado para esta página e post.</p>
+    <button (click)="criarComentarioRapido()" class="btn-primeiro-comentario">
+      Seja o primeiro a comentar!
+    </button>
+  </div>
+</div>
